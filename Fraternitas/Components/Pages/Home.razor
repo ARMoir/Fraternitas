@@ -27,13 +27,20 @@
         }
         @foreach (var ev in visibleEvents)
         {
-            <a class="event-row" href="@($"/events/{ev.Id}")">
-                <span class="date-tile"><strong>@ev.StartLocal.ToString("dd")</strong><small>@ev.StartLocal.ToString("MMM")</small></span>
-                <span>
-                    <strong>@ev.Title</strong>
-                    <small>@ev.StartLocal.ToString("ddd") · @(ev.StartLocal.TimeOfDay == TimeSpan.Zero && ev.EndLocal == ev.StartLocal.Date.AddDays(1) ? "All day" : ev.StartLocal.ToString("h:mm tt") + " ET") · @ev.Category</small>
-                </span>
-            </a>
+            <div class="event-row" data-event-id="@ev.Id">
+                <a class="event-row-details" href="@($"/events/{ev.Id}")">
+                    <span class="date-tile"><strong>@ev.StartLocal.ToString("dd")</strong><small>@ev.StartLocal.ToString("MMM")</small></span>
+                    <span>
+                        <strong>@ev.Title</strong>
+                        <small>@ev.StartLocal.ToString("ddd") · @(ev.StartLocal.TimeOfDay == TimeSpan.Zero && ev.EndLocal == ev.StartLocal.Date.AddDays(1) ? "All day" : ev.StartLocal.ToString("h:mm tt") + " ET") · @ev.Category</small>
+                    </span>
+                </a>
+                @if (MeetingLinks.ValidUrl(ev.MeetingUrl) is { } meetingUrl)
+                {
+                    <a class="action secondary compact event-meeting-link" href="@meetingUrl" target="_blank"
+                       rel="noopener noreferrer">Meeting Link</a>
+                }
+            </div>
         }
     </section>
     <section class="panel">

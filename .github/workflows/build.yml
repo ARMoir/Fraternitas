@@ -307,6 +307,7 @@ jobs:
             --data-urlencode "category=Meeting" \
             --data-urlencode "readingId=" \
             --data-urlencode "description=Smoke-test event details" \
+            --data-urlencode "meetingUrl=https://example.invalid/meeting?room=first&key=123" \
             --data-urlencode "scripture=Luke 1:26-38" \
             "http://127.0.0.1:5088/calendar/events/create"
           grep -qE '^HTTP/[^ ]+ 302' "$RUNNER_TEMP/create-event-headers"
@@ -323,6 +324,9 @@ jobs:
             "http://127.0.0.1:5088/calendar" -o "$RUNNER_TEMP/calendar-after-create.html"
           event_hex=$(echo "$event_id" | tr -d '-')
           grep -q "id=\"event-$event_hex\"" "$RUNNER_TEMP/calendar-after-create.html"
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/calendar-after-create.html" "event-$event_hex" 'https://example.invalid/meeting?room=first&key=123'
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/events/$event_id" -o "$RUNNER_TEMP/event-link-details.html"
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/event-link-details.html" page 'https://example.invalid/meeting?room=first&key=123'
           # Appointment rendering is date-dependent; the details window itself
           # must be present even when the chosen month is not on screen.
           grep -Fq 'class="@EventCssClass(ev)"' Fraternitas/Components/Pages/Calendar.razor
@@ -440,6 +444,7 @@ jobs:
             --data-urlencode "endLocal=${today_eastern}T16:00" \
             --data-urlencode "category=Meeting" \
             --data-urlencode "description=Updated event details" \
+            --data-urlencode "meetingUrl=https://example.invalid/meeting?room=updated&key=456" \
             --data-urlencode "scripture=Luke 1:26-38" \
             "http://127.0.0.1:5088/calendar/events/$event_id/update"
           grep -qE '^HTTP/[^ ]+ 302' "$RUNNER_TEMP/edit-event-headers"
@@ -447,6 +452,9 @@ jobs:
           curl -sSf -b "$RUNNER_TEMP/cookies.txt" \
             "http://127.0.0.1:5088/" -o "$RUNNER_TEMP/home-after-event-update.html"
           grep -q 'Updated Advent event smoke test' "$RUNNER_TEMP/home-after-event-update.html"
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/home-after-event-update.html" "$event_id" 'https://example.invalid/meeting?room=updated&key=456'
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar" -o "$RUNNER_TEMP/calendar-after-link-update.html"
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/calendar-after-link-update.html" "event-$event_hex" 'https://example.invalid/meeting?room=updated&key=456'
           echo "Event edited in the calendar modal appears in the home page summary"
           python3 - "$event_id" <<'PY'
           import os, sqlite3, sys
@@ -455,6 +463,22 @@ jobs:
           assert rows == [("Updated Advent event smoke test", "Updated event details")], rows
           print("Native calendar event update persisted")
           PY
+          # Clearing the URL must remove the link, not leave stale homepage/modal markup.
+          curl -sS -D "$RUNNER_TEMP/clear-link-headers" -o /dev/null \
+            -b "$RUNNER_TEMP/cookies.txt" \
+            --data-urlencode "__RequestVerificationToken=$edit_csrf" \
+            --data-urlencode "calendarModal=true" \
+            --data-urlencode "title=Updated Advent event smoke test" \
+            --data-urlencode "startLocal=${today_eastern}T15:00" \
+            --data-urlencode "endLocal=${today_eastern}T16:00" \
+            --data-urlencode "category=Meeting" \
+            --data-urlencode "meetingUrl=" \
+            "http://127.0.0.1:5088/calendar/events/$event_id/update"
+          grep -qE '^HTTP/[^ ]+ 302' "$RUNNER_TEMP/clear-link-headers"
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/" -o "$RUNNER_TEMP/home-cleared-link.html"
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar" -o "$RUNNER_TEMP/calendar-cleared-link.html"
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/home-cleared-link.html" "$event_id" absent
+          python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/calendar-cleared-link.html" "event-$event_hex" absent
           curl -sS -D "$RUNNER_TEMP/delete-event-headers" -o /dev/null \
             -b "$RUNNER_TEMP/cookies.txt" \
             --data-urlencode "__RequestVerificationToken=$edit_csrf" \

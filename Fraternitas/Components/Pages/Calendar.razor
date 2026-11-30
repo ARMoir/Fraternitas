@@ -305,13 +305,15 @@
             {
                 <p class="pre-line">@ev.Description</p>
             }
+            @if (MeetingLinks.ValidUrl(ev.MeetingUrl) is { } meetingUrl)
+            {
+                <p class="event-meeting-section">
+                    <a class="action event-meeting-link" href="@meetingUrl" target="_blank"
+                       rel="noopener noreferrer">Meeting Link</a>
+                </p>
+            }
             <div class="button-row">
                 <a class="action secondary" href="@($"/events/{ev.Id}")">Full details &amp; documents</a>
-                @if (!string.IsNullOrWhiteSpace(ev.MeetingUrl))
-                {
-                    <a class="action secondary" href="@ev.MeetingUrl" target="_blank"
-                       rel="noopener noreferrer">Join meeting</a>
-                }
                 @if (CanEdit(ev))
                 {
                     <a class="action" href="@EditEventUrl(ev.Id)">Edit event</a>

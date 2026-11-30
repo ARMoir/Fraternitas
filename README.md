@@ -16,7 +16,7 @@ Designed to support prayer and fellowship without becoming another digital distr
 - Weekly home page calendar summary and day/week/month calendar with in-page event details and creation for all members and edit/delete modals for event owners and administrators
 - Persistent per-member visibility filters for daily prayer, US and Catholic holidays, and each event category (all on by default); five appointments per month cell, with a link to view more
 - Eastern time meeting schedule, categories and per-event .ics downloads
-- Event details with scriptures, reading linkage, description and meeting link
+- Event details with scriptures, reading linkage, description and a direct Meeting Link in the calendar modal, homepage event tile and full event details when a valid URL is saved
 - Five seeded Joyful Mysteries, with the three Lectio Divina prompts
 - Complete 73-book Douay–Rheims Bible browser in discussions, with book/chapter/optional verse selection
 - Group discussion topics and replies

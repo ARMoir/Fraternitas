@@ -23,9 +23,9 @@ else
         }
         <div class="button-row">
             <a class="action" href="@($"/events/{ev.Id}/calendar.ics")">Add to my calendar</a>
-            @if (!string.IsNullOrWhiteSpace(ev.MeetingUrl))
+            @if (MeetingLinks.ValidUrl(ev.MeetingUrl) is { } meetingUrl)
             {
-                <a class="action secondary" href="@ev.MeetingUrl" target="_blank" rel="noopener noreferrer">Join meeting</a>
+                <a class="action secondary event-meeting-link" href="@meetingUrl" target="_blank" rel="noopener noreferrer">Meeting Link</a>
             }
         </div>
     </div>

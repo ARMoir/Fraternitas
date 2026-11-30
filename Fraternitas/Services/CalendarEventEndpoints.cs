@@ -178,9 +178,7 @@ public static class CalendarEventEndpoints
             || end <= start)
             return null;
 
-        if (meetingUrl.Length != 0
-            && (!Uri.TryCreate(meetingUrl, UriKind.Absolute, out var uri)
-                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)))
+        if (meetingUrl.Length != 0 && MeetingLinks.ValidUrl(meetingUrl) is null)
             return null;
 
         int? readingId = null;
