@@ -8,6 +8,16 @@
 }
 else
 {
+    <div class="scripture-passage" data-scripture-passage>
+    @if (Passage.IsAvailable)
+    {
+        <div class="scripture-listen" data-scripture-listen hidden>
+            <button type="button" class="action secondary compact" data-scripture-speak
+                    aria-label="@($"Listen to {Passage.Reference}")"
+                    data-reference="@Passage.Reference">🔊 Listen to Scripture</button>
+            <span class="muted small" data-scripture-status role="status"></span>
+        </div>
+    }
     <details class="scripture-fold">
         <summary>Read @Passage.Reference in the Douay–Rheims Catholic Bible</summary>
         <div class="scripture-verses">
@@ -23,7 +33,7 @@ else
             {
                 <div class="scripture-verse-entry">
                     <div class="scripture-verse-row">
-                        <p class="scripture-verse"><sup>@verse.Number</sup>@verse.Text</p>
+                        <p class="scripture-verse"><sup>@verse.Number</sup><span data-scripture-text>@verse.Text</span></p>
                         <details class="verse-pin-details">
                             <summary class="verse-pin-button" aria-label="@($"Pin {VerseReference(verse.Number)}")"
                                      title="@($"Pin {VerseReference(verse.Number)}")">📌 Pin</summary>
@@ -73,6 +83,7 @@ else
             }
         </div>
     </details>
+    </div>
 }
 
 @code {

@@ -176,6 +176,10 @@ form[action="/documents/upload"] input[type=file]{width:min(100%,460px)}
 }
 
 /* Catholic Scripture reader: compact numbered verses with a collapsible reading. */
+.scripture-listen{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin-top:.85rem}
+.scripture-listen[hidden]{display:none}
+.scripture-listen .action.compact{margin:0}
+.scripture-listen+.scripture-fold{margin-top:.55rem}
 .scripture-fold{margin:1.15rem 0;border:1px solid #dce7db;border-radius:10px;background:#f8faf5}
 .scripture-fold summary{padding:.9rem 1rem;cursor:pointer;color:#245a43;font-weight:700;line-height:1.45}
 .scripture-fold summary:hover{background:#eff5eb}

@@ -18,6 +18,10 @@ jobs:
           bash -n .github/scripts/native-actions-test.sh
           bash -n .github/scripts/calendar-permissions-test.sh
           bash -n .github/scripts/proxy-security-test.sh
+      - name: Verify Scripture speech controls
+        run: |
+          node --check Fraternitas/wwwroot/scripture-listen.js
+          node --test .github/scripts/scripture-listen.test.cjs
       - name: Restore
         run: dotnet restore Fraternitas/Fraternitas.csproj
       - name: Build
@@ -157,6 +161,8 @@ jobs:
           done
 
           python3 .github/scripts/check-collapsed-readings.py "$RUNNER_TEMP/readings.html" 5
+          curl -sSf "http://127.0.0.1:5088/scripture-listen.js" -o "$RUNNER_TEMP/scripture-listen.js"
+          cmp Fraternitas/wwwroot/scripture-listen.js "$RUNNER_TEMP/scripture-listen.js"
           # Check a seeded meeting detail page too.
           reading_event_id=$(python3 - <<'PY'
           import os, sqlite3
