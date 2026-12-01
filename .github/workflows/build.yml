@@ -156,6 +156,17 @@ jobs:
             echo "Authenticated page /$page loaded"
           done
 
+          python3 .github/scripts/check-collapsed-readings.py "$RUNNER_TEMP/readings.html" 5
+          # Check a seeded meeting detail page too.
+          reading_event_id=$(python3 - <<'PY'
+          import os, sqlite3
+          db = sqlite3.connect(os.path.join(os.environ["FRATERNITAS_DATA_DIR"], "fraternitas.db"))
+          print(db.execute("SELECT Id FROM CalendarEvents WHERE ReadingId IS NOT NULL ORDER BY StartLocal LIMIT 1").fetchone()[0])
+          PY
+          )
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/events/$reading_event_id" -o "$RUNNER_TEMP/reading-event.html"
+          python3 .github/scripts/check-collapsed-readings.py "$RUNNER_TEMP/reading-event.html" 1
+
           # The checkbox must work without a Blazor circuit: native HTML POST,
           # authenticated cookie, antiforgery token, and persisted SQLite value.
           grep -q '/calendar/preferences/daily-prayer' "$RUNNER_TEMP/calendar.html"

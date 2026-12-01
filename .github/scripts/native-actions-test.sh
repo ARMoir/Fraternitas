@@ -132,6 +132,7 @@ grep -q 'Browse the Holy Bible' "$RUNNER_TEMP/bible-verse.html"
 grep -q 'name="book"' "$RUNNER_TEMP/bible-verse.html"
 grep -q 'value="TOB"' "$RUNNER_TEMP/bible-verse.html"
 grep -q 'Pin John 3:16' "$RUNNER_TEMP/bible-verse.html"
+python3 .github/scripts/check-collapsed-readings.py "$RUNNER_TEMP/bible-verse.html" 1
 bible_csrf=$(token_for_form "$RUNNER_TEMP/bible-verse.html" "/scripture/pin")
 curl -sS -D "$RUNNER_TEMP/bible-pin-headers" -o /dev/null -b "$cookies" \
   --data-urlencode "__RequestVerificationToken=$bible_csrf" \

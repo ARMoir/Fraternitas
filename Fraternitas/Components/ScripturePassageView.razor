@@ -6,19 +6,19 @@
 {
     <p class="muted small" role="status">Loading the Catholic Scripture passage…</p>
 }
-else if (!Passage.IsAvailable)
-{
-    <div class="scripture-unavailable" role="status">
-        <strong>@Passage.Reference</strong>
-        <p>@Passage.Error</p>
-        <p class="muted small">Only a verified Catholic Bible text is displayed; no substitute translation is used.</p>
-    </div>
-}
 else
 {
-    <details class="scripture-fold" open="@Expanded">
+    <details class="scripture-fold">
         <summary>Read @Passage.Reference in the Douay–Rheims Catholic Bible</summary>
         <div class="scripture-verses">
+            <p class="muted small"><a href="@RsvceUrl(Passage.Reference)" target="_blank" rel="noopener noreferrer">Read this passage in RSVCE (Bible Gateway)</a></p>
+            @if (!Passage.IsAvailable)
+            {
+                <div class="scripture-unavailable" role="status">
+                    <p>@Passage.Error</p>
+                    <p class="muted small">Only a verified Catholic Bible text is displayed here; no substitute translation is used.</p>
+                </div>
+            }
             @foreach (var verse in Passage.Verses)
             {
                 <div class="scripture-verse-entry">
@@ -63,21 +63,26 @@ else
                     </div>
                 </div>
             }
-            <p class="scripture-credit">
-                Douay–Rheims Bible, 1899 (Catholic, 73-book edition).
-                Text via <a href="@CatholicBibleService.SourceUrl" target="_blank"
-                            rel="noopener noreferrer">HelloAO Bible API</a>.
-            </p>
+            @if (Passage.IsAvailable)
+            {
+                <p class="scripture-credit">
+                    Douay–Rheims Bible, 1899 (Catholic, 73-book edition).
+                    Text via <a href="@CatholicBibleService.SourceUrl" target="_blank"
+                                rel="noopener noreferrer">HelloAO Bible API</a>.
+                </p>
+            }
         </div>
     </details>
 }
 
 @code {
     [Parameter] public CatholicPassage? Passage { get; set; }
-    [Parameter] public bool Expanded { get; set; }
     [Parameter] public Guid? DiscussionId { get; set; }
 
     private bool canPinCalendar;
+
+    private static string RsvceUrl(string reference) =>
+        "https://www.biblegateway.com/passage/?search=" + Uri.EscapeDataString(reference.Replace('–', '-').Replace('—', '-')) + "&version=RSVCE";
 
     protected override async Task OnInitializedAsync()
     {
