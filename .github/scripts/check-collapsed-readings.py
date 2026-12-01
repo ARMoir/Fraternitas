@@ -23,6 +23,7 @@ class Parser(HTMLParser):
             if url.hostname == "www.biblegateway.com" and url.path == "/passage/":
                 query = parse_qs(url.query)
                 assert query.get("version") == ["RSVCE"], query
+                assert query.get("interface") == ["print"], query
                 assert query.get("search"), query
                 assert a.get("target") == "_blank", a
                 self.links += 1
@@ -34,4 +35,4 @@ assert parser.folds == int(sys.argv[2]), parser.folds
 assert parser.links == parser.folds, parser.links
 assert parser.controls == parser.folds, parser.controls
 assert parser.text_nodes >= parser.controls, parser.text_nodes
-print("All Scripture panels start collapsed with direct RSVCE links.")
+print("All Scripture panels start collapsed with direct RSVCE print-view links.")

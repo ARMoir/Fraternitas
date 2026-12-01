@@ -208,7 +208,7 @@ The five Joyful Mystery **Lectio Divina** passages appear on **Readings** and th
 
 A **Listen to Scripture** button reads the embedded Scripture aloud using the browser’s Web Speech API, even while the text remains collapsed. Click again to stop; only one passage plays at a time. Browser/OS voice availability and audio quality vary, and the browser may use its own online speech service. Fraternitas does not generate or store audio, and no speech API key or server-side processing is required. Unsupported browsers retain the normal readable Scripture panels.
 
-Every Scripture panel starts collapsed on a fresh page load, including assigned readings, meeting details and the Bible browser. Each expanded panel also offers a direct link to the same passage in RSVCE on Bible Gateway. The embedded text and Scripture pins remain Douay–Rheims until an authorized RSVCE source is available; the link does not fetch or store RSVCE text.
+Every Scripture panel starts collapsed on a fresh page load, including assigned readings, meeting details and the Bible browser. Each expanded panel also offers a direct link to the same passage in RSVCE using Bible Gateway’s simplified print interface. The embedded text and Scripture pins remain Douay–Rheims until an authorized RSVCE source is available; the link does not fetch or store RSVCE text.
 
 The live Gospel passages are Luke 1:26–38, Luke 1:39–56, Luke 2:1–20, Luke 2:22–38, and Luke 2:41–52. The API response is cached in server memory for 24 hours. If HelloAO is unavailable or a chapter is incomplete, the page keeps the Scripture reference and a clear error instead of showing an unverified passage. The public domain Douay–Rheims text is for study and group prayer.
 

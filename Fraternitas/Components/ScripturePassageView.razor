@@ -21,7 +21,7 @@ else
     <details class="scripture-fold">
         <summary>Read @Passage.Reference in the Douay–Rheims Catholic Bible</summary>
         <div class="scripture-verses">
-            <p class="muted small"><a href="@RsvceUrl(Passage.Reference)" target="_blank" rel="noopener noreferrer">Read this passage in RSVCE (Bible Gateway)</a></p>
+            <p class="muted small"><a href="@RsvceUrl(Passage.Reference)" target="_blank" rel="noopener noreferrer">Read this passage in RSVCE (print view)</a></p>
             @if (!Passage.IsAvailable)
             {
                 <div class="scripture-unavailable" role="status">
@@ -93,7 +93,7 @@ else
     private bool canPinCalendar;
 
     private static string RsvceUrl(string reference) =>
-        "https://www.biblegateway.com/passage/?search=" + Uri.EscapeDataString(reference.Replace('–', '-').Replace('—', '-')) + "&version=RSVCE";
+        "https://www.biblegateway.com/passage/?search=" + Uri.EscapeDataString(reference.Replace('–', '-').Replace('—', '-')) + "&version=RSVCE&interface=print";
 
     protected override async Task OnInitializedAsync()
     {
