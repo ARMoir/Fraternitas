@@ -52,6 +52,11 @@ jobs:
         run: |
           export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/weekly-formation-test"
           dotnet run --no-build --no-launch-profile -c Release --project Fraternitas/Fraternitas.csproj -- verify-weekly-formation
+      - name: Check live US Sunday reading provider (non-blocking)
+        continue-on-error: true
+        run: |
+          export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/weekly-formation-live-test"
+          dotnet run --no-build --no-launch-profile -c Release --project Fraternitas/Fraternitas.csproj -- verify-weekly-live
       - name: Verify holiday date rules and Catholic API parsing
         run: |
           export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/holiday-test"
