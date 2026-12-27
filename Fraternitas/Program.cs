@@ -147,6 +147,24 @@ if (args.Contains("verify-password-policy", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
+if (args.Contains("verify-weekly-live", StringComparer.OrdinalIgnoreCase))
+{
+    var service = app.Services.GetRequiredService<WeeklyFormationService>();
+    var week = await service.GetCurrentAsync();
+    if (week is null)
+    {
+        Console.Error.WriteLine("Current Sunday readings could not be loaded.");
+        Environment.ExitCode = 1;
+    }
+    else
+    {
+        Console.WriteLine($"{week.WeekStart}: {week.Title} ({week.Season}, Year {week.SundayCycle})");
+        foreach (var reading in WeeklyFormationService.Readings(week))
+            Console.WriteLine($"{reading.Label}: {reading.Citation}");
+    }
+    return;
+}
+
 if (args.Contains("verify-weekly-formation", StringComparer.OrdinalIgnoreCase))
 {
     await WeeklyFormationVerifier.VerifyAsync(app.Services);
@@ -284,6 +302,7 @@ app.MapDocumentUploadEndpoints();
 app.MapCalendarEventEndpoints();
 app.MapAdminActionEndpoints();
 app.MapDiscussionActionEndpoints();
+app.MapWeeklyFormationEndpoints();
 app.MapScripturePinEndpoints();
 app.MapGet("/resources/file/{id:guid}", async (Guid id, IDbContextFactory<FraternityDb> factory,
     DataStorage storage) =>

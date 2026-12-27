@@ -43,6 +43,11 @@ public static class WeeklyFormationVerifier
         Check(second?.Title == first?.Title && handler.Calls == 1, "Persisted week reused after restart");
         await using var db = await factory.CreateDbContextAsync();
         Check(await db.WeeklyFormations.CountAsync() == 1 && await db.Readings.CountAsync() == 5, "No duplicates; Advent readings preserved");
+        var edit = await db.WeeklyFormations.SingleAsync();
+        edit.Theme = "Fraternity and family";
+        await db.SaveChangesAsync();
+        var edited = await restarted.GetOrCreateAsync(sunday);
+        Check(edited?.Theme == "Fraternity and family" && handler.Calls == 1, "Administrator edits survive refresh");
         handler.Fail = true;
         var missing = await service.GetOrCreateAsync(sunday.AddDays(7));
         var retry = await service.GetOrCreateAsync(sunday.AddDays(7));

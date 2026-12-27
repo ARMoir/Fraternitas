@@ -24,7 +24,7 @@
 }
 else
 {
-    <section class="panel reading">
+    <section class="panel reading" style="@WeeklyFormationService.AccentStyle(week.Color)">
         <div class="eyebrow">SUNDAY MASS READINGS</div>
         <h2>@week.Theme</h2>
         @foreach (var reading in WeeklyFormationService.Readings(week))
@@ -58,6 +58,22 @@ else
         <p>Make time for silent prayer and the daily Examen.</p>
         <a class="action secondary" href="/discussions">Share a reflection with the fraternity</a>
     </section>
+    <AuthorizeView Roles="Admin">
+        <Authorized>
+            <section class="panel">
+                <details>
+                    <summary>Edit weekly formation</summary>
+                    <form method="post" action="/weekly/edit" data-enhance="false">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="week" value="@week.WeekStart" />
+                        <label>Theme<input name="theme" value="@week.Theme" maxlength="200" required /></label>
+                        <label>Spiritual practice<textarea name="practice" maxlength="1000" required rows="4">@week.Practice</textarea></label>
+                        <button class="action" type="submit">Save formation</button>
+                    </form>
+                </details>
+            </section>
+        </Authorized>
+    </AuthorizeView>
 }
 <section class="panel">
     <div class="section-head"><h2>Formation archive</h2><a href="/weekly">Current week</a></div>

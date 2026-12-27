@@ -71,6 +71,15 @@ public sealed class WeeklyFormationService(
         return await db.WeeklyFormations.AsNoTracking().OrderByDescending(w => w.WeekStart).ToListAsync();
     }
 
+    public static string AccentStyle(string color) => "border-left: 5px solid " + (color switch
+    {
+        "green" => "#39834b",
+        "red" => "#a13636",
+        "purple" or "violet" => "#7850a4",
+        "rose" => "#bd668b",
+        _ => "#c4a04e"
+    });
+
     public static WeeklyReading[] Readings(WeeklyFormation week) =>
         JsonSerializer.Deserialize<WeeklyReading[]>(week.ReadingsJson) ?? [];
 

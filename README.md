@@ -185,12 +185,18 @@ To invite members, sign in as administrator, open **Admin**, create **one group 
 
 The weekly page links to the corresponding official USCCB readings. Simple single-chapter Gospel passages are displayed with the existing verified Douay–Rheims study reader; complex references, Psalms, and other readings retain references and the official link instead of guessing verse numbering or reproducing licensed Mass text. The provider receives only a date and US calendar selection, not member information. If unavailable, the service retries after five minutes on demand or at the next hourly refresh; already saved weeks remain available.
 
-Weekly Lectio Divina prompts and practices are deterministic and require no AI. Members may share reflections in existing discussions; the app does not create posts under a member's identity, send emails, or schedule meetings automatically. Configurable formation series and administrator overrides remain follow-up work.
+Weekly Lectio Divina prompts and practices are deterministic and require no AI. Members may share reflections in existing discussions; the app does not create posts under a member's identity, send emails, or schedule meetings automatically. Administrators can edit the weekly theme and spiritual practice on the weekly page; automatic refresh never overwrites a saved week. Configurable special formation series remain follow-up work.
 
 Offline regression verification (disposable data directory):
 ```bash
 export FRATERNITAS_DATA_DIR="$(mktemp -d)"
 dotnet run --project Fraternitas/Fraternitas.csproj -- verify-weekly-formation
+```
+
+To check the actual reading provider, run the following with a fresh disposable data directory (requires network access):
+```bash
+export FRATERNITAS_DATA_DIR="$(mktemp -d)"
+dotnet run --project Fraternitas/Fraternitas.csproj -- verify-weekly-live
 ```
 
 ## Advent 2026 calendar (automatic, one-time seed)

@@ -16,7 +16,7 @@
     </div>
 </section>
 
-<section class="panel">
+<section class="panel" style="@(formation is null ? null : WeeklyFormationService.AccentStyle(formation.Color))">
     <div class="section-head"><h2>This week</h2><a href="/weekly">Weekly formation</a></div>
     @if (formation is not null)
     {
