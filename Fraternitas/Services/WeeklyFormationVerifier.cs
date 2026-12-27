@@ -9,7 +9,7 @@ public static class WeeklyFormationVerifier
     private const string Fixture = """
         {"date":"2026-12-27","calendar":{"id":"us"},"ordinaryForm":{
         "celebration":{"name":"The Holy Family of Jesus, Mary and Joseph","colors":["white"]},
-        "season":"Christmas","sundayCycle":"B","readings":[
+        "season":"Christmas Time","sundayCycle":"B","readings":[
         {"kind":"first","label":"First Reading","citation":"Sirach 3:2-6, 12-14","alternatives":[{"citation":"Genesis 15:1-6; 21:1-3"}]},
         {"kind":"psalm","label":"Responsorial Psalm","citation":"Psalm 128:1-2, 3, 4-5"},
         {"kind":"second","label":"Second Reading","citation":"Colossians 3:12-21"},
@@ -25,7 +25,10 @@ public static class WeeklyFormationVerifier
         Check(!WeeklyFormationService.SupportsEmbeddedGospel("Luke 2:22-24, 39-40"), "Complex Gospel must use official link");
         Check(!WeeklyFormationService.SupportsEmbeddedGospel("Psalm 128:1-2"), "Psalm numbering must not be guessed");
         var parsed = WeeklyFormationService.Parse(sunday, Fixture);
-        Check(parsed.Season == "Christmas" && WeeklyFormationService.Readings(parsed).Length == 4, "Parsed readings");
+        Check(parsed.Season == "Christmas Time" && parsed.Theme == "The presence of Christ" && WeeklyFormationService.Readings(parsed).Length == 4, "Parsed readings");
+        Check(WeeklyFormationService.Parse(sunday, Fixture.Replace("Christmas Time", "Easter Time")).Theme == "Resurrection and renewal", "Easter Time theme");
+        Check(WeeklyFormationService.Parse(sunday, Fixture.Replace("Christmas Time", "Advent")).Theme == "Hope and preparation", "Advent theme");
+        Check(WeeklyFormationService.Parse(sunday, Fixture.Replace("Christmas Time", "Lent")).Theme == "Conversion and mercy", "Lent theme");
         Check(WeeklyFormationService.Readings(parsed)[0].Alternatives.Length == 1, "Alternative reading retained");
         foreach (var invalid in new[] { Fixture.Replace("2026-12-27", "2026-12-28"), Fixture.Replace("\"us\"", "\"general\""), Fixture.Replace("\"gospel\"", "\"other\"") })
         {

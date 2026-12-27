@@ -128,11 +128,11 @@ public sealed class WeeklyFormationService(
             throw new InvalidDataException("Required Sunday readings are missing.");
         var (theme, practice) = season.ToLowerInvariant() switch
         {
-            "advent" => ("Hope and preparation", "Make room for Christ through silence and an act of generosity."),
-            "christmas" => ("The presence of Christ", "Make time for your family and express gratitude for God's gifts."),
-            "lent" => ("Conversion and mercy", "Practice reconciliation, prayer and a freely chosen act of charity."),
-            "holy week" => ("Christ's self-giving love", "Spend time in prayer with the Passion and serve someone in need."),
-            "easter" => ("Resurrection and renewal", "Share a sign of hope with someone who needs encouragement."),
+            var value when value.Contains("advent") => ("Hope and preparation", "Make room for Christ through silence and an act of generosity."),
+            var value when value.Contains("christmas") => ("The presence of Christ", "Make time for your family and express gratitude for God's gifts."),
+            var value when value.Contains("lent") && !value.Contains("holy week") => ("Conversion and mercy", "Practice reconciliation, prayer and a freely chosen act of charity."),
+            var value when value.Contains("holy week") || value.Contains("triduum") => ("Christ's self-giving love", "Spend time in prayer with the Passion and serve someone in need."),
+            var value when value.Contains("easter") => ("Resurrection and renewal", "Share a sign of hope with someone who needs encouragement."),
             _ => ("Discipleship in daily life", "Choose one concrete act of service and reflect on it in your daily Examen.")
         };
         return new WeeklyFormation { WeekStart = Key(sunday), Title = title, Season = season, Color = color,
