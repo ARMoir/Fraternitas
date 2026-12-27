@@ -48,6 +48,10 @@ jobs:
           set -euo pipefail
           export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/member-access-test"
           dotnet run --no-build --no-launch-profile -c Release --project Fraternitas/Fraternitas.csproj -- verify-member-access
+      - name: Verify weekly formation and persisted reading references
+        run: |
+          export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/weekly-formation-test"
+          dotnet run --no-build --no-launch-profile -c Release --project Fraternitas/Fraternitas.csproj -- verify-weekly-formation
       - name: Verify holiday date rules and Catholic API parsing
         run: |
           export FRATERNITAS_DATA_DIR="$RUNNER_TEMP/holiday-test"
@@ -118,9 +122,8 @@ jobs:
           # Home has one simple weekly event list and a full calendar link.
           grep -q "On the calendar" "$RUNNER_TEMP/home.html"
           grep -q "Full calendar" "$RUNNER_TEMP/home.html"
-          grep -q "Until 4 PM" "$RUNNER_TEMP/home.html"
-          grep -q "Fast until 4:00 PM Eastern" "$RUNNER_TEMP/home.html"
-          grep -q "Wednesdays are also meatless" "$RUNNER_TEMP/home.html"
+          grep -q "Weekly formation" "$RUNNER_TEMP/home.html"
+          grep -q "Our spiritual practices" "$RUNNER_TEMP/home.html"
           ! grep -q "Previous week" "$RUNNER_TEMP/home.html"
           ! grep -q "Next week" "$RUNNER_TEMP/home.html"
           ! grep -q "Upcoming gatherings" "$RUNNER_TEMP/home.html"
@@ -154,7 +157,7 @@ jobs:
           print("Advent seed validated: 5 meetings, 9 fasting days, 32 daily prayer/Examen/phone-or-TV practices")
           PY
           echo "Authenticated dashboard loaded"
-          for page in calendar readings discussions documents admin; do
+          for page in calendar readings discussions documents admin weekly; do
             curl --silent --fail -b "$RUNNER_TEMP/cookies.txt" \
               "http://127.0.0.1:5088/$page" -o "$RUNNER_TEMP/$page.html"
             echo "Authenticated page /$page loaded"

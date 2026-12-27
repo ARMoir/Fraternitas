@@ -85,6 +85,15 @@ builder.Services.AddHttpClient("LiturgicalCalendar", client =>
     client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("en-US");
 });
 builder.Services.AddSingleton<HolidayCalendarService>();
+builder.Services.AddHttpClient("WeeklyReadings", client =>
+{
+    client.BaseAddress = new Uri("https://thedailymissal.com/");
+    client.Timeout = TimeSpan.FromSeconds(5);
+    client.MaxResponseContentBufferSize = 512 * 1024;
+    client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
+});
+builder.Services.AddSingleton<WeeklyFormationService>();
+builder.Services.AddHostedService<WeeklyFormationWorker>();
 builder.Services.AddHttpClient<FraternitasEmailService>(client =>
 {
     client.BaseAddress = new Uri("https://api.resend.com/");
@@ -135,6 +144,12 @@ if (args.Contains("verify-member-access", StringComparer.OrdinalIgnoreCase))
 if (args.Contains("verify-password-policy", StringComparer.OrdinalIgnoreCase))
 {
     await PasswordPolicyVerifier.VerifyAsync(app.Services);
+    return;
+}
+
+if (args.Contains("verify-weekly-formation", StringComparer.OrdinalIgnoreCase))
+{
+    await WeeklyFormationVerifier.VerifyAsync(app.Services);
     return;
 }
 

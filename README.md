@@ -179,6 +179,20 @@ To invite members, sign in as administrator, open **Admin**, create **one group 
 - Production authentication and antiforgery cookies require HTTPS (Secure flag); authentication cookies remain HttpOnly and SameSite=Lax. Forwarded scheme is accepted only from loopback before HTTPS redirects and authentication. Production HTTP requests redirect to HTTPS port 443. Local Development preserves HTTPS and HTTP compatibility, including Visual Studio's development certificate. Do not expose a development instance or the origin HTTP listener publicly.
 - Operational priorities: monitored off-device backups, stronger abuse protection for public routes, secure production configuration, a full migration strategy and a file-scanning policy. Review data retention/privacy expectations with the group.
 
+## Year-round weekly formation
+
+**This Week** automatically follows the Sunday-to-Saturday week in Eastern Time. On startup and hourly thereafter, a background service requests the Sunday from [The Daily Missal](https://thedailymissal.com/developers) using its US JSON calendar. Visiting the home or weekly page also ensures the current week is available. The celebration, liturgical season/color, Sunday cycle, reading references, alternatives and seasonal practices are saved once per Sunday in the private SQLite database; previous weeks remain accessible in the archive. The additive upgrade preserves existing accounts, Advent readings, meetings, discussions and uploads. No new credentials are needed.
+
+The weekly page links to the corresponding official USCCB readings. Simple single-chapter Gospel passages are displayed with the existing verified Douay–Rheims study reader; complex references, Psalms, and other readings retain references and the official link instead of guessing verse numbering or reproducing licensed Mass text. The provider receives only a date and US calendar selection, not member information. If unavailable, the service retries after five minutes on demand or at the next hourly refresh; already saved weeks remain available.
+
+Weekly Lectio Divina prompts and practices are deterministic and require no AI. Members may share reflections in existing discussions; the app does not create posts under a member's identity, send emails, or schedule meetings automatically. Configurable formation series and administrator overrides remain follow-up work.
+
+Offline regression verification (disposable data directory):
+```bash
+export FRATERNITAS_DATA_DIR="$(mktemp -d)"
+dotnet run --project Fraternitas/Fraternitas.csproj -- verify-weekly-formation
+```
+
 ## Advent 2026 calendar (automatic, one-time seed)
 
 On the first startup after this update, Fraternitas fills the calendar in **both new and existing SQLite databases**, without resetting member accounts or replacing manually scheduled events. A transaction and the `AppSeedHistory` marker prevent duplicate entries on subsequent launches and prevent manually deleted seeded events from reappearing. The marker lives in the existing SQLite database; no EF schema migration is required.

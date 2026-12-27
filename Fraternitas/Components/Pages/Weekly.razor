@@ -1,0 +1,98 @@
+@page "/weekly"
+@attribute [Authorize]
+@inject WeeklyFormationService Formation
+@inject CatholicBibleService Bible
+
+<PageTitle>This Week | Fraternitas</PageTitle>
+<div class="page-head">
+    <div class="eyebrow">WEEKLY FORMATION</div>
+    <h1>@(week?.Title ?? "This week")</h1>
+    <p>@sunday.ToString("MMM d") – @sunday.AddDays(6).ToString("MMM d, yyyy") · Eastern Time</p>
+    @if (week is not null)
+    {
+        <p class="muted">@(week.Season) · Year @week.SundayCycle</p>
+    }
+</div>
+
+@if (week is null)
+{
+    <section class="panel">
+        <h2>Readings unavailable</h2>
+        <p>Weekly formation has not been loaded for this date. Please try again later or read the official Mass readings.</p>
+        <a href="@WeeklyFormationService.OfficialUrl(sunday)" target="_blank" rel="noopener noreferrer">Official USCCB readings</a>
+    </section>
+}
+else
+{
+    <section class="panel reading">
+        <div class="eyebrow">SUNDAY MASS READINGS</div>
+        <h2>@week.Theme</h2>
+        @foreach (var reading in WeeklyFormationService.Readings(week))
+        {
+            <p><strong>@reading.Label:</strong> @reading.Citation
+            @if (reading.Alternatives.Length > 0)
+            {
+                <small class="muted"> · Alternatives: @string.Join("; ", reading.Alternatives)</small>
+            }</p>
+        }
+        <p><a href="@WeeklyFormationService.OfficialUrl(sunday)" target="_blank" rel="noopener noreferrer">Read all official Mass readings (USCCB)</a></p>
+        @if (gospel is not null)
+        {
+            <ScripturePassageView Passage="@gospel" />
+        }
+        else
+        {
+            <p class="muted small">Use the official link for the complete Gospel and any complex verse ranges.</p>
+        }
+        <p class="muted small">Reading references: <a href="https://thedailymissal.com/developers" target="_blank" rel="noopener noreferrer">The Daily Missal</a>. Embedded Scripture, when available, is Douay–Rheims for personal study, not the official Mass translation.</p>
+    </section>
+    <section class="panel">
+        <h2>Lectio Divina</h2>
+        <div class="prompts">
+            <div><strong>Listen</strong><p>What words, images or details in the Gospel stand out?</p></div>
+            <div><strong>Reflect</strong><p>What is God inviting you to recognize?</p></div>
+            <div><strong>Respond</strong><p>How can you put this into practice this week?</p></div>
+        </div>
+        <h3>Spiritual practices</h3>
+        <p>@week.Practice</p>
+        <p>Make time for silent prayer and the daily Examen.</p>
+        <a class="action secondary" href="/discussions">Share a reflection with the fraternity</a>
+    </section>
+}
+<section class="panel">
+    <div class="section-head"><h2>Formation archive</h2><a href="/weekly">Current week</a></div>
+    @foreach (var previous in archive)
+    {
+        <a class="list-row" href="@($"/weekly?week={previous.WeekStart}")">
+            <span><strong>@previous.Title</strong><small>@previous.WeekStart · @previous.Season</small></span>
+        </a>
+    }
+    <a href="/readings">Advent 2026 · Joyful Mysteries</a>
+</section>
+
+@code {
+    [SupplyParameterFromQuery(Name = "week")] public string? Week { get; set; }
+    private DateOnly sunday;
+    private WeeklyFormation? week;
+    private CatholicPassage? gospel;
+    private List<WeeklyFormation> archive = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var current = WeeklyFormationService.Sunday(GroupClock.Now);
+        sunday = current;
+        if (DateOnly.TryParseExact(Week, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.None, out var selected)
+            && selected.DayOfWeek == DayOfWeek.Sunday && selected <= current)
+            sunday = selected;
+        week = sunday == current ? await Formation.GetCurrentAsync() : await Formation.FindAsync(WeeklyFormationService.Key(sunday));
+        gospel = null;
+        if (week is not null)
+        {
+            var citation = WeeklyFormationService.Readings(week).FirstOrDefault(r => r.Kind == "gospel")?.Citation;
+            if (citation is not null && WeeklyFormationService.SupportsEmbeddedGospel(citation))
+                gospel = await Bible.GetPassageAsync(citation);
+        }
+        archive = await Formation.ArchiveAsync();
+    }
+}

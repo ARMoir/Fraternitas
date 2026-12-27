@@ -6,6 +6,7 @@ namespace Fraternitas.Data;
 public sealed class FraternityDb(DbContextOptions<FraternityDb> options) : IdentityDbContext<Member>(options)
 {
     public DbSet<FraternityGroup> Groups => Set<FraternityGroup>();
+    public DbSet<WeeklyFormation> WeeklyFormations => Set<WeeklyFormation>();
     public DbSet<Reading> Readings => Set<Reading>();
     public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
     public DbSet<Discussion> Discussions => Set<Discussion>();
@@ -41,6 +42,16 @@ public static class DatabaseSetup
         // EnsureCreated does not add tables to existing SQLite databases.
         // This additive, idempotent upgrade preserves all existing group data.
         await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "WeeklyFormations" (
+                "WeekStart" TEXT NOT NULL PRIMARY KEY,
+                "Title" TEXT NOT NULL,
+                "Season" TEXT NOT NULL,
+                "Color" TEXT NOT NULL,
+                "SundayCycle" TEXT NOT NULL,
+                "Theme" TEXT NOT NULL,
+                "Practice" TEXT NOT NULL,
+                "ReadingsJson" TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS "AccountRequests" (
                 "Id" TEXT NOT NULL PRIMARY KEY,
                 "DisplayName" TEXT NOT NULL,
