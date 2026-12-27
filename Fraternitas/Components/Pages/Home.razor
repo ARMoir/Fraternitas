@@ -5,52 +5,62 @@
 
 <PageTitle>Home | Fraternitas</PageTitle>
 
-<section class="hero">
-    <div class="eyebrow">PRAYER · PENANCE · FRATERNITY</div>
-    <h1>Grow in faith. Walk together.</h1>
-    <p>A place for prayer, Sacred Scripture, penance, and fraternity in Christ throughout the liturgical year.</p>
-    <div class="hero-actions">
-        <a class="action" href="/weekly">This week’s formation</a>
-        <a class="action secondary" href="/calendar">View calendar</a>
-        <a class="action secondary" href="/discussions">Join the conversation</a>
-    </div>
-</section>
-
-<section class="panel" style="@(formation is null ? null : WeeklyFormationService.AccentStyle(formation.Color))">
-    <div class="section-head"><h2>This week</h2><a href="/weekly">Weekly formation</a></div>
+<section class="hero formation-hero" style="@(formation is null ? null : WeeklyFormationService.AccentStyle(formation.Color))" aria-labelledby="formation-title">
+    <div class="eyebrow">@(formation is null ? "WEEKLY FORMATION" : $"{formation.Season} · Year {formation.SundayCycle}")</div>
+    <h1 id="formation-title">@(formation?.Title ?? "This week in faith")</h1>
+    <p class="formation-dates">@sunday.ToString("MMM d") – @sunday.AddDays(6).ToString("MMM d, yyyy") · Eastern Time</p>
     @if (formation is not null)
     {
-        <div class="eyebrow">@formation.Season · Year @formation.SundayCycle</div>
-        <h3>@formation.Title</h3>
-        <p>@formation.Theme</p>
-        <p class="scripture">@(WeeklyFormationService.Readings(formation).FirstOrDefault(r => r.Kind == "gospel")?.Citation)</p>
-        <p>@formation.Practice</p>
+        <p class="formation-theme">@formation.Theme</p>
+        @if (gospel is not null)
+        {
+            <p class="formation-gospel"><strong>Sunday Gospel</strong> · @gospel.Citation</p>
+        }
     }
     else
     {
-        <p class="muted">Open weekly formation for the Sunday readings and reflection.</p>
+        <p>Weekly readings are temporarily unavailable. You can still open the official Sunday readings.</p>
+        <a class="formation-official" href="@WeeklyFormationService.OfficialUrl(sunday)" target="_blank" rel="noopener noreferrer">Official USCCB readings</a>
+    }
+    <div class="hero-actions">
+        <a class="action" href="/weekly">Explore this week's formation</a>
+    </div>
+</section>
+
+<section class="panel home-practices" aria-labelledby="practices-heading">
+    <h2 id="practices-heading">Daily spiritual practices</h2>
+    <div class="home-practice-grid">
+        <div class="commitment"><span aria-hidden="true">☀</span><div><strong>Silent prayer</strong><p>Make time to listen to God.</p></div></div>
+        <div class="commitment"><span aria-hidden="true">✝</span><div><strong>Daily Examen</strong><p>Reflect on God's presence throughout your day.</p></div></div>
+        <div class="commitment"><span aria-hidden="true">♥</span><div><strong>Fraternity and charity</strong><p>Find an opportunity to serve someone.</p></div></div>
+    </div>
+    @if (formation is not null)
+    {
+        <div class="home-weekly-practice">
+            <strong>This week's practice</strong>
+            <p>@formation.Practice</p>
+        </div>
     }
 </section>
 
-<div class="dashboard-grid">
-    <section class="panel">
+<div class="dashboard-grid home-community">
+    <section class="panel" aria-labelledby="gatherings-heading">
         <div class="section-head">
-            <h2>On the calendar</h2>
+            <h2 id="gatherings-heading">Upcoming gatherings</h2>
             <a href="/calendar">Full calendar</a>
         </div>
-        <p class="muted small">@weekStart.ToString("MMM d") – @weekStart.AddDays(6).ToString("MMM d, yyyy") · Eastern Time</p>
-        @if (visibleEvents.Count == 0)
+        @if (gatherings.Count == 0)
         {
-            <p class="muted">No events scheduled for this week.</p>
+            <p class="muted">No gatherings currently scheduled.</p>
         }
-        @foreach (var ev in visibleEvents)
+        @foreach (var ev in gatherings)
         {
             <div class="event-row" data-event-id="@ev.Id">
                 <a class="event-row-details" href="@($"/events/{ev.Id}")">
                     <span class="date-tile"><strong>@ev.StartLocal.ToString("dd")</strong><small>@ev.StartLocal.ToString("MMM")</small></span>
                     <span>
                         <strong>@ev.Title</strong>
-                        <small>@ev.StartLocal.ToString("ddd") · @(ev.StartLocal.TimeOfDay == TimeSpan.Zero && ev.EndLocal == ev.StartLocal.Date.AddDays(1) ? "All day" : ev.StartLocal.ToString("h:mm tt") + " ET") · @ev.Category</small>
+                        <small>@ev.StartLocal.ToString("ddd, yyyy") · @(ev.StartLocal.TimeOfDay == TimeSpan.Zero && ev.EndLocal == ev.StartLocal.Date.AddDays(1) ? "All day" : ev.StartLocal.ToString("h:mm tt") + " ET") · @ev.Category</small>
                     </span>
                 </a>
                 @if (MeetingLinks.ValidUrl(ev.MeetingUrl) is { } meetingUrl)
@@ -61,90 +71,52 @@
             </div>
         }
     </section>
-    <section class="panel">
-        <div class="section-head"><h2>Our spiritual practices</h2></div>
-        <div class="commitment"><span>☀</span><div><strong>Silent prayer</strong><p>Make time each day for quiet and listening.</p></div></div>
-        <div class="commitment"><span>✝</span><div><strong>Daily Examen</strong><p>Reflect on God's presence and your response to grace.</p></div></div>
-        <div class="commitment"><span>♥</span><div><strong>Fraternity and charity</strong><p>Offer a concrete act of service for someone else.</p></div></div>
-    </section>
-</div>
 
-<div class="dashboard-grid">
-    <section class="panel">
-        <div class="section-head"><h2>Advent archive · Joyful Mysteries</h2><a href="/readings">All readings</a></div>
-        @foreach (var reading in readings)
-        {
-            <a class="list-row" href="/readings">
-                <span class="number">@reading.Week</span>
-                <span><strong>@reading.Title</strong><small>@reading.Scripture</small></span>
-            </a>
-        }
-    </section>
-    <section class="panel">
-        <div class="section-head"><h2>Recent discussion</h2><a href="/discussions">All posts</a></div>
-        @if (discussions.Count == 0)
-        {
-            <p class="muted">Start a conversation or share a reflection from this week's scripture.</p>
-        }
+    <section class="panel" aria-labelledby="fraternity-heading">
+        <div class="section-head"><h2 id="fraternity-heading">Fraternity discussions</h2><a href="/discussions">All conversations</a></div>
+        <p class="muted small">Share a reflection on this week's Gospel.</p>
         @foreach (var post in discussions)
         {
             <a class="list-row" href="@($"/discussions/{post.Id}")">
-                <span class="number">✦</span>
-                <span><strong>@post.Title</strong><small>@post.Author?.DisplayName · @post.CreatedUtc.ToLocalTime().ToString("MMM d")</small></span>
+                <span>
+                    <strong>@post.Title</strong>
+                    <small>@(post.Author?.DisplayName ?? "Member") · @TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(post.CreatedUtc, DateTimeKind.Utc), GroupClock.Zone).ToString("MMM d")</small>
+                </span>
             </a>
         }
+        <a class="action secondary compact home-discussion-action" href="/discussions">Share a reflection</a>
     </section>
 </div>
 
+<nav class="home-shortcuts" aria-label="Formation and resources">
+    <a href="/scripture">Scripture <span aria-hidden="true">›</span></a>
+    <a href="/calendar">Calendar <span aria-hidden="true">›</span></a>
+    <a href="/documents">Resources <span aria-hidden="true">›</span></a>
+    <a href="/weekly#formation-archive">Formation archive <span aria-hidden="true">›</span></a>
+</nav>
+
 @code {
     private WeeklyFormation? formation;
-    private List<CalendarEvent> weekEvents = [];
-    private List<CalendarEvent> visibleEvents => weekEvents
-        .Where(e => e.Category != "Prayer" || e.Title != "Daily prayer & Examen").ToList();
-    private DateTime weekStart;
-    private List<Reading> readings = [];
+    private WeeklyReading? gospel;
+    private DateOnly sunday;
+    private List<CalendarEvent> gatherings = [];
     private List<Discussion> discussions = [];
-
-    private static DateTime StartOfWeek(DateTime date) =>
-        date.Date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 
     protected override async Task OnInitializedAsync()
     {
-        weekStart = StartOfWeek(GroupClock.Now);
-        formation = await Formation.GetCurrentAsync();
+        var now = GroupClock.Now;
+        sunday = WeeklyFormationService.Sunday(now);
+        formation = await Formation.GetOrCreateAsync(sunday);
+        if (formation is not null)
+            gospel = WeeklyFormationService.Readings(formation).FirstOrDefault(r => r.Kind == "gospel");
+
         await using var db = await DbFactory.CreateDbContextAsync();
-        readings = await db.Readings.AsNoTracking().OrderBy(r => r.Week).ToListAsync();
+        gatherings = await db.CalendarEvents.AsNoTracking()
+            .Where(e => e.GroupId == 1 && e.EndLocal > now &&
+                (e.Category == "Meeting" || e.Category == "Fellowship"))
+            .OrderBy(e => e.StartLocal).ThenBy(e => e.Id).Take(5).ToListAsync();
         discussions = await db.Discussions.AsNoTracking().Include(p => p.Author)
             .Where(p => p.GroupId == 1).OrderByDescending(p => p.CreatedUtc)
             .Take(5).ToListAsync();
-
-        await LoadWeekAsync();
-        // When the current week has no visible events, show the next scheduled week.
-        // This keeps the approaching Monday gathering visible before Advent begins.
-        if (visibleEvents.Count == 0)
-        {
-            var next = await db.CalendarEvents.AsNoTracking()
-                .Where(e => e.GroupId == 1 && e.StartLocal >= weekStart.AddDays(7)
-                    && (e.Category != "Prayer" || e.Title != "Daily prayer & Examen"))
-                .OrderBy(e => e.StartLocal)
-                .Select(e => (DateTime?)e.StartLocal)
-                .FirstOrDefaultAsync();
-            if (next.HasValue)
-            {
-                weekStart = StartOfWeek(next.Value);
-                await LoadWeekAsync();
-            }
-        }
     }
-
-    private async Task LoadWeekAsync()
-    {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        var end = weekStart.AddDays(7);
-        weekEvents = await db.CalendarEvents.AsNoTracking()
-            .Where(e => e.GroupId == 1 && e.StartLocal < end && e.EndLocal > weekStart)
-            .OrderBy(e => e.StartLocal).ThenBy(e => e.Category)
-            .ToListAsync();
-    }
-
 }

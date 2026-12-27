@@ -123,15 +123,10 @@ jobs:
           grep -qi "location: /" "$RUNNER_TEMP/headers.txt"
           curl --silent --fail -b "$RUNNER_TEMP/cookies.txt" \
             "http://127.0.0.1:5088/" -o "$RUNNER_TEMP/home.html"
-          grep -q "Grow in faith" "$RUNNER_TEMP/home.html"
-          # Home has one simple weekly event list and a full calendar link.
-          grep -q "On the calendar" "$RUNNER_TEMP/home.html"
-          grep -q "Full calendar" "$RUNNER_TEMP/home.html"
-          grep -q "Weekly formation" "$RUNNER_TEMP/home.html"
-          grep -q "Our spiritual practices" "$RUNNER_TEMP/home.html"
+          # Formation is the primary homepage section; historical programs live in the archive.
+          python3 .github/scripts/check-formation-home.py "$RUNNER_TEMP/home.html"
           ! grep -q "Previous week" "$RUNNER_TEMP/home.html"
           ! grep -q "Next week" "$RUNNER_TEMP/home.html"
-          ! grep -q "Upcoming gatherings" "$RUNNER_TEMP/home.html"
           # The entire site is static server-rendered. No live Blazor circuit,
           # or Radzen asset, should be needed for buttons or calendar navigation.
           ! grep -q "_content/Radzen.Blazor" "$RUNNER_TEMP/home.html"
@@ -162,12 +157,16 @@ jobs:
           print("Advent seed validated: 5 meetings, 9 fasting days, 32 daily prayer/Examen/phone-or-TV practices")
           PY
           echo "Authenticated dashboard loaded"
-          for page in calendar readings discussions documents admin weekly; do
+          for page in calendar readings discussions documents admin weekly scripture; do
             curl --silent --fail -b "$RUNNER_TEMP/cookies.txt" \
               "http://127.0.0.1:5088/$page" -o "$RUNNER_TEMP/$page.html"
             echo "Authenticated page /$page loaded"
           done
 
+          grep -q 'id="formation-archive"' "$RUNNER_TEMP/weekly.html"
+          grep -q 'action="/scripture"' "$RUNNER_TEMP/scripture.html"
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/scripture?book=JHN&chapter=3&verse=16" -o "$RUNNER_TEMP/scripture-verse.html"
+          grep -q "John 3:16" "$RUNNER_TEMP/scripture-verse.html"
           python3 .github/scripts/check-collapsed-readings.py "$RUNNER_TEMP/readings.html" 5
           curl -sSf "http://127.0.0.1:5088/scripture-listen.js" -o "$RUNNER_TEMP/scripture-listen.js"
           cmp Fraternitas/wwwroot/scripture-listen.js "$RUNNER_TEMP/scripture-listen.js"
@@ -457,7 +456,8 @@ jobs:
           print(parser.token)
           PY
           )
-          today_eastern=$(TZ=America/New_York date +%F)
+          future_eastern=$(TZ=America/New_York date -d tomorrow +%F)
+          # Use a future gathering so the homepage check is independent of the CI clock.
           curl -sS -D "$RUNNER_TEMP/edit-event-headers" -o /dev/null \
             -b "$RUNNER_TEMP/cookies.txt" \
             --data-urlencode "__RequestVerificationToken=$edit_csrf" \
@@ -465,8 +465,8 @@ jobs:
             --data-urlencode "calendarView=day" \
             --data-urlencode "calendarDate=2026-11-23" \
             --data-urlencode "title=Updated Advent event smoke test" \
-            --data-urlencode "startLocal=${today_eastern}T15:00" \
-            --data-urlencode "endLocal=${today_eastern}T16:00" \
+            --data-urlencode "startLocal=${future_eastern}T15:00" \
+            --data-urlencode "endLocal=${future_eastern}T16:00" \
             --data-urlencode "category=Meeting" \
             --data-urlencode "description=Updated event details" \
             --data-urlencode "meetingUrl=https://example.invalid/meeting?room=updated&key=456" \
@@ -478,7 +478,7 @@ jobs:
             "http://127.0.0.1:5088/" -o "$RUNNER_TEMP/home-after-event-update.html"
           grep -q 'Updated Advent event smoke test' "$RUNNER_TEMP/home-after-event-update.html"
           python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/home-after-event-update.html" "$event_id" 'https://example.invalid/meeting?room=updated&key=456'
-          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar" -o "$RUNNER_TEMP/calendar-after-link-update.html"
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar?view=day&date=${future_eastern}" -o "$RUNNER_TEMP/calendar-after-link-update.html"
           python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/calendar-after-link-update.html" "event-$event_hex" 'https://example.invalid/meeting?room=updated&key=456'
           echo "Event edited in the calendar modal appears in the home page summary"
           python3 - "$event_id" <<'PY'
@@ -494,14 +494,14 @@ jobs:
             --data-urlencode "__RequestVerificationToken=$edit_csrf" \
             --data-urlencode "calendarModal=true" \
             --data-urlencode "title=Updated Advent event smoke test" \
-            --data-urlencode "startLocal=${today_eastern}T15:00" \
-            --data-urlencode "endLocal=${today_eastern}T16:00" \
+            --data-urlencode "startLocal=${future_eastern}T15:00" \
+            --data-urlencode "endLocal=${future_eastern}T16:00" \
             --data-urlencode "category=Meeting" \
             --data-urlencode "meetingUrl=" \
             "http://127.0.0.1:5088/calendar/events/$event_id/update"
           grep -qE '^HTTP/[^ ]+ 302' "$RUNNER_TEMP/clear-link-headers"
           curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/" -o "$RUNNER_TEMP/home-cleared-link.html"
-          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar" -o "$RUNNER_TEMP/calendar-cleared-link.html"
+          curl -sSf -b "$RUNNER_TEMP/cookies.txt" "http://127.0.0.1:5088/calendar?view=day&date=${future_eastern}" -o "$RUNNER_TEMP/calendar-cleared-link.html"
           python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/home-cleared-link.html" "$event_id" absent
           python3 .github/scripts/check-meeting-link.py "$RUNNER_TEMP/calendar-cleared-link.html" "event-$event_hex" absent
           curl -sS -D "$RUNNER_TEMP/delete-event-headers" -o /dev/null \

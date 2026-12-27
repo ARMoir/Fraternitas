@@ -3,7 +3,7 @@
 @inject WeeklyFormationService Formation
 @inject CatholicBibleService Bible
 
-<PageTitle>This Week | Fraternitas</PageTitle>
+<PageTitle>Formation | Fraternitas</PageTitle>
 <div class="page-head">
     <div class="eyebrow">WEEKLY FORMATION</div>
     <h1>@(week?.Title ?? "This week")</h1>
@@ -75,7 +75,7 @@ else
         </Authorized>
     </AuthorizeView>
 }
-<section class="panel">
+<section id="formation-archive" class="panel">
     <div class="section-head"><h2>Formation archive</h2><a href="/weekly">Current week</a></div>
     @foreach (var previous in archive)
     {

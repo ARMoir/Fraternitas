@@ -1,0 +1,20 @@
+@page "/scripture"
+@attribute [Authorize]
+
+<PageTitle>Scripture | Fraternitas</PageTitle>
+<div class="page-head">
+    <h1>Sacred Scripture</h1>
+    <p>Read and reflect on the Catholic Bible.</p>
+    <div class="button-row">
+        <a class="action" href="/weekly">Weekly Mass readings</a>
+        <a class="action secondary" href="/weekly#formation-archive">Formation archive</a>
+    </div>
+</div>
+
+<BibleBrowser BookQuery="@BibleBook" ChapterQuery="@BibleChapter" VerseQuery="@BibleVerse" Standalone="true" />
+
+@code {
+    [SupplyParameterFromQuery(Name = "book")] public string? BibleBook { get; set; }
+    [SupplyParameterFromQuery(Name = "chapter")] public int? BibleChapter { get; set; }
+    [SupplyParameterFromQuery(Name = "verse")] public int? BibleVerse { get; set; }
+}

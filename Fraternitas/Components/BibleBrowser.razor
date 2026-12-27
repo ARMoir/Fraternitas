@@ -73,6 +73,7 @@
 </section>
 
 @code {
+    [Parameter] public bool Standalone { get; set; }
     [Parameter] public Guid? DiscussionId { get; set; }
     [Parameter] public string? BookQuery { get; set; }
     [Parameter] public int? ChapterQuery { get; set; }
@@ -82,7 +83,7 @@
     private CatholicBibleBook? selectedBook;
     private CatholicPassage? passage;
     private int selectedChapter = 1;
-    private string TargetPath => DiscussionId is Guid id ? $"/discussions/{id}" : "/discussions";
+    private string TargetPath => DiscussionId is Guid id ? $"/discussions/{id}" : Standalone ? "/scripture" : "/discussions";
 
     protected override async Task OnParametersSetAsync()
     {
