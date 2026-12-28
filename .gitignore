@@ -10,3 +10,5 @@ App_Data/
 **/appsettings.Development.local.json
 .env
 .DS_Store
+/publish/pi2
+/publish
